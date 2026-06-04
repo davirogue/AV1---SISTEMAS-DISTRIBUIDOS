@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistemas Distribuídos - AV1</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0e0f11; --surface:#16181c; --surface2:#1d2026; --border:#2a2d35;
+    --accent:#4ade80; --accent2:#22d3ee; --text:#e8eaed; --muted:#8b909a;
+    --danger:#f87171; --warn:#fbbf24; --radius:10px;
+    --font:'Syne',sans-serif; --mono:'DM Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;}
+
+  header{background:var(--surface);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+  .logo{display:flex;align-items:center;gap:10px;font-size:1.1rem;font-weight:700;}
+  .ra-badge{font-family:var(--mono);font-size:.8rem;color:var(--accent2);background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.2);padding:4px 14px;border-radius:20px;}
+
+  main{max-width:760px;margin:0 auto;padding:2rem 1.5rem;}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.5rem;}
+  .card-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:1.2rem;}
+
+  .field-group{display:flex;flex-direction:column;gap:6px;flex:1;}
+  .field-group label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+  input{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;font-family:var(--mono);font-size:.9rem;outline:none;transition:border-color .2s;width:100%;}
+  input:focus{border-color:var(--accent2);}
+  input::placeholder{color:var(--muted);}
+
+  .row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;}
+  .btn{padding:10px 22px;border-radius:8px;border:none;cursor:pointer;font-family:var(--font);font-weight:600;font-size:.85rem;transition:all .15s;white-space:nowrap;}
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:var(--accent);color:#0a0a0a;}
+  .btn-primary:hover{background:#6ee7a0;}
+  .btn-ghost{background:var(--surface2);border:1px solid var(--border);color:var(--accent2);padding:10px 18px;border-radius:8px;cursor:pointer;font-family:var(--font);font-weight:600;font-size:.85rem;transition:all .15s;white-space:nowrap;}
+  .btn-ghost:hover{border-color:var(--accent2);}
+
+  .status-bar{font-family:var(--mono);font-size:.8rem;padding:9px 14px;border-radius:8px;margin-bottom:1.2rem;display:none;}
+  .status-bar.show{display:block;}
+  .status-bar.ok{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);color:var(--accent);}
+  .status-bar.err{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);color:var(--danger);}
+  .status-bar.loading{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2);color:var(--warn);}
+
+  .search-row{display:flex;gap:10px;align-items:center;margin-bottom:1rem;}
+  .search-row input{flex:1;}
+  .count-badge{font-family:var(--mono);font-size:.7rem;color:var(--accent2);background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.15);padding:2px 10px;border-radius:20px;margin-left:8px;}
+
+  .table-wrap{border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+  table{width:100%;border-collapse:collapse;font-size:.88rem;}
+  thead tr{background:var(--surface2);}
+  thead th{text-align:left;padding:10px 16px;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);}
+  tbody tr{border-bottom:1px solid var(--border);transition:background .15s;animation:fadeIn .25s ease;}
+  tbody tr:last-child{border-bottom:none;}
+  tbody tr:hover{background:var(--surface2);}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  tbody td{padding:11px 16px;color:var(--text);font-family:var(--mono);font-size:.83rem;}
+  td.td-ra{color:var(--accent2);font-weight:500;}
+  td.td-id{color:var(--muted);font-size:.75rem;}
+  .empty-row td{text-align:center;padding:2.5rem;color:var(--muted);font-family:var(--font);font-size:.85rem;}
+  td.td-actions{display:flex;gap:6px;padding:8px 16px;}
+  .btn-edit{background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.2);color:var(--accent2);padding:5px 12px;border-radius:6px;cursor:pointer;font-family:var(--font);font-size:.75rem;font-weight:600;transition:all .15s;white-space:nowrap;}
+  .btn-edit:hover{background:rgba(34,211,238,.2);}
+  .btn-del{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);color:var(--danger);padding:5px 12px;border-radius:6px;cursor:pointer;font-family:var(--font);font-size:.75rem;font-weight:600;transition:all .15s;white-space:nowrap;}
+  .btn-del:hover{background:rgba(248,113,113,.18);}
+
+  /* Modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:999;opacity:0;pointer-events:none;transition:opacity .2s;}
+  .modal-overlay.show{opacity:1;pointer-events:all;}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.8rem;width:100%;max-width:420px;transform:translateY(12px);transition:transform .2s;}
+  .modal-overlay.show .modal{transform:translateY(0);}
+  .modal-title{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:1.2rem;}
+  .modal-actions{display:flex;gap:10px;margin-top:1.4rem;}
+  .btn-cancel{background:transparent;border:1px solid var(--border);color:var(--muted);padding:9px 20px;border-radius:8px;cursor:pointer;font-family:var(--font);font-weight:600;font-size:.85rem;transition:all .15s;}
+  .btn-cancel:hover{border-color:var(--muted);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Sistemas Distribuídos <span style="color:var(--muted);font-weight:400;">— AV1</span></div>
+  <div class="ra-badge" id="headerRA">RA: —</div>
+</header>
+
+<main>
+
+  <!-- Card 1: Cadastro -->
+  <div class="card">
+    <div class="card-label">✦ Cadastro de Aluno</div>
+    <div class="row">
+      <div class="field-group" style="max-width:200px;">
+        <label>RA (Registro do Aluno)</label>
+        <input type="text" id="fRA" placeholder="ex: 12345678" />
+      </div>
+      <div class="field-group">
+        <label>Nome do Aluno</label>
+        <input type="text" id="fNome" placeholder="Nome completo" />
+      </div>
+      <button class="btn btn-primary" onclick="cadastrar()">＋ Cadastrar</button>
+    </div>
+  </div>
+
+  <div id="statusBar" class="status-bar"></div>
+
+  <!-- Card 2: Pesquisa + Tabela -->
+  <div class="card">
+    <div class="card-label">
+      ⌕ Alunos Registrados
+      <span class="count-badge" id="contagem">0</span>
+    </div>
+
+    <div class="search-row">
+      <input type="text" id="fBusca" placeholder="Pesquisar por RA ou nome..." oninput="filtrar()" />
+      <button class="btn-ghost" onclick="listar()">Atualizar lista</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>RA</th><th>Nome do Aluno</th><th>Ações</th></tr>
+        </thead>
+        <tbody id="tabelaCorpo">
+          <tr class="empty-row"><td colspan="3">Digite seu RA no campo acima e clique em "Atualizar lista".</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- Modal de Edição -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title">✎ Editar Aluno</div>
+    <input type="hidden" id="editId" />
+    <div class="field-group" style="margin-bottom:1rem;">
+      <label>RA</label>
+      <input type="text" id="editRA" disabled style="opacity:.5;cursor:not-allowed;" />
+    </div>
+    <div class="field-group">
+      <label>Nome do Aluno</label>
+      <input type="text" id="editNome" placeholder="Novo nome" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="salvarEdicao()">✓ Salvar</button>
+      <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Rotas corretas conforme documentação OpenAPI da Technoworks ──────────
+  // Inserir:  GET /easy/post/{ra}?ra=X&nome=X
+  // Listar:   GET /easy/get/{ra}
+  // Buscar:   GET /easy/get/{ra}/{id}
+  // Atualizar:GET /easy/patch/{ra}/{id}?nome=X
+  // Deletar:  GET /easy/delete/{ra}/{id}
+  // Resposta: { status, total, dados: [ { id, ra, nome, _criadoEm, ... } ] }
+
+  const BASE = 'https://technoworks.com.br';
+  let raAtual = '';
+  let todosOsDados = [];
+
+  function setRA(ra) {
+    raAtual = ra;
+    document.getElementById('headerRA').textContent = 'RA: ' + ra;
+  }
+
+  function getRA() {
+    return document.getElementById('fRA').value.trim() || raAtual;
+  }
+
+  function status(msg, tipo) {
+    const s = document.getElementById('statusBar');
+    s.textContent = msg;
+    s.className = 'status-bar show ' + tipo;
+    if (tipo !== 'loading') setTimeout(() => s.className = 'status-bar', 5000);
+  }
+
+  async function api(url) {
+    const resp = await fetch(url);
+    const json = await resp.json();
+    return json;
+  }
+
+  // ── CADASTRAR ────────────────────────────────────────────────────────────
+  async function cadastrar() {
+    const ra   = document.getElementById('fRA').value.trim();
+    const nome = document.getElementById('fNome').value.trim();
+    if (!ra)   { status('Preencha o RA.', 'err'); return; }
+    if (!nome) { status('Preencha o Nome.', 'err'); return; }
+
+    setRA(ra);
+    status('Cadastrando...', 'loading');
+
+    try {
+      const raEnc   = encodeURIComponent(ra);
+      const nomeEnc = encodeURIComponent(nome);
+
+      // Tenta criar com POST primeiro
+      let url  = `${BASE}/easy/post/${raEnc}?ra=${raEnc}&nome=${nomeEnc}`;
+      let json = await api(url);
+
+      // Se já existir, atualiza com PATCH
+      if (json.status !== 'criado') {
+        // Busca o id do registro existente
+        const lista = await api(`${BASE}/easy/get/${raEnc}`);
+        const existente = (lista.dados || []).find(d => d.ra === ra);
+        if (existente) {
+          url  = `${BASE}/easy/patch/${raEnc}/${encodeURIComponent(existente.id)}?nome=${nomeEnc}&ra=${raEnc}`;
+          json = await api(url);
+        }
+      }
+
+      if (json.status === 'criado' || json.status === 'atualizado') {
+        status(`✓ Aluno "${nome}" salvo com sucesso!`, 'ok');
+        document.getElementById('fNome').value = '';
+        await listar();
+      } else {
+        status('Resposta inesperada: ' + JSON.stringify(json), 'err');
+      }
+    } catch(e) {
+      status('Erro ao cadastrar: ' + e.message, 'err');
+    }
+  }
+
+  // ── LISTAR ───────────────────────────────────────────────────────────────
+  async function listar() {
+    const ra = getRA();
+    if (!ra) { status('Digite seu RA no campo acima primeiro.', 'err'); return; }
+    setRA(ra);
+    status('Carregando...', 'loading');
+
+    try {
+      // GET /easy/get/{ra}  →  { status, ra, total, dados: [...] }
+      const url = `${BASE}/easy/get/${encodeURIComponent(ra)}`;
+      const json = await api(url);
+
+      if (json.status === 'ok') {
+        todosOsDados = json.dados || [];
+        status(`Lista atualizada — ${todosOsDados.length} registro(s).`, 'ok');
+        renderTabela(todosOsDados);
+      } else {
+        status('Erro da API: ' + (json.mensagem || JSON.stringify(json)), 'err');
+        renderTabela([]);
+      }
+    } catch(e) {
+      status('Erro ao listar: ' + e.message, 'err');
+    }
+  }
+
+  // ── FILTRAR (local, sem chamar API) ──────────────────────────────────────
+  function filtrar() {
+    const t = document.getElementById('fBusca').value.toLowerCase();
+    if (!t) { renderTabela(todosOsDados); return; }
+    renderTabela(todosOsDados.filter(item => {
+      const ra   = String(item.ra   || '').toLowerCase();
+      const nome = String(item.nome || '').toLowerCase();
+      return ra.includes(t) || nome.includes(t);
+    }));
+  }
+
+  // ── RENDERIZAR TABELA ────────────────────────────────────────────────────
+  function renderTabela(dados) {
+    const tbody = document.getElementById('tabelaCorpo');
+    document.getElementById('contagem').textContent = dados.length;
+
+    if (!dados.length) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="3">Nenhum registro encontrado.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = '';
+    dados.forEach(item => {
+      const ra   = item.ra   || '—';
+      const nome = item.nome || '—';
+      const id   = item.id   || '—';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="td-ra">${ra}</td>
+        <td>${nome}</td>
+        <td class="td-actions">
+          <button class="btn-edit" onclick="abrirModal('${id}','${ra}','${nome.replace(/'/g,"\\'")}')">✎ Editar</button>
+          <button class="btn-del"  onclick="deletar('${id}','${ra}','${nome.replace(/'/g,"\\'")}')">✕ Apagar</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ── EDITAR ───────────────────────────────────────────────────────────────
+  function abrirModal(id, ra, nome) {
+    document.getElementById('editId').value   = id;
+    document.getElementById('editRA').value   = ra;
+    document.getElementById('editNome').value = nome;
+    document.getElementById('modalOverlay').classList.add('show');
+    setTimeout(() => document.getElementById('editNome').focus(), 50);
+  }
+
+  function fecharModal() {
+    document.getElementById('modalOverlay').classList.remove('show');
+  }
+
+  // Fecha modal ao clicar fora
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) fecharModal();
+  });
+
+  async function salvarEdicao() {
+    const id   = document.getElementById('editId').value;
+    const ra   = document.getElementById('editRA').value;
+    const nome = document.getElementById('editNome').value.trim();
+    if (!nome) { status('Preencha o novo nome.', 'err'); return; }
+
+    fecharModal();
+    status('Salvando alteração...', 'loading');
+    try {
+      // PATCH via GET: /easy/patch/{ra}/{id}?nome=X
+      const url = `${BASE}/easy/patch/${encodeURIComponent(ra)}/${encodeURIComponent(id)}?nome=${encodeURIComponent(nome)}`;
+      const json = await api(url);
+      if (json.status === 'atualizado') {
+        status(`✓ Nome atualizado para "${nome}"`, 'ok');
+        await listar();
+      } else {
+        status('Resposta inesperada: ' + JSON.stringify(json), 'err');
+      }
+    } catch(e) {
+      status('Erro ao editar: ' + e.message, 'err');
+    }
+  }
+
+  // ── DELETAR ──────────────────────────────────────────────────────────────
+  async function deletar(id, ra, nome) {
+    if (!confirm(`Confirma a exclusão de "${nome}" (RA: ${ra})?`)) return;
+    status('Deletando...', 'loading');
+    try {
+      // DELETE via GET: /easy/delete/{ra}/{id}
+      const url = `${BASE}/easy/delete/${encodeURIComponent(ra)}/${encodeURIComponent(id)}`;
+      const json = await api(url);
+      if (json.status === 'deletado') {
+        status(`✓ Aluno "${nome}" removido.`, 'ok');
+        await listar();
+      } else {
+        status('Resposta inesperada: ' + JSON.stringify(json), 'err');
+      }
+    } catch(e) {
+      status('Erro ao deletar: ' + e.message, 'err');
+    }
+  }
+</script>
+</body>
+</html>
